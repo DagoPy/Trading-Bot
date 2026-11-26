@@ -24,3 +24,22 @@ CREATE TABLE IF NOT EXISTS llm_decisions (
     input_json  TEXT    NOT NULL,
     created_at  TEXT    DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE IF NOT EXISTS paper_state (
+    id         INTEGER PRIMARY KEY CHECK (id = 1),
+    state_json TEXT NOT NULL            -- efectivo y posiciones abiertas
+);
+
+CREATE TABLE IF NOT EXISTS paper_trades (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    symbol      TEXT    NOT NULL,
+    ts_entrada  INTEGER NOT NULL,
+    ts_salida   INTEGER NOT NULL,
+    qty         REAL    NOT NULL,
+    entry_price REAL    NOT NULL,
+    exit_price  REAL    NOT NULL,
+    pnl         REAL    NOT NULL,       -- USDT, ya descontadas comisiones
+    pnl_pct     REAL    NOT NULL,
+    fees        REAL    NOT NULL,
+    reason      TEXT    NOT NULL
+);
