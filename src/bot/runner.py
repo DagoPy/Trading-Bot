@@ -5,7 +5,7 @@ import ccxt
 import pandas as pd
 
 from bot.config import OLLAMA_MODEL
-from bot.data.mexc import fetch_ohlcv_df
+from bot.data.source import fetch_candles
 from bot.data.store import load_ohlcv, save_decision, save_ohlcv
 from bot.features.indicators import add_indicators, snapshot
 from bot.llm.decision import decidir
@@ -29,7 +29,7 @@ def actualizar_velas(con, symbol, timeframe, exchange=None):
     if row[0] is None:
         raise ValueError(f"Sin datos para {symbol}: corre scripts/download_data.py primero")
     desde = datetime.fromtimestamp(row[0] / 1000, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    df = fetch_ohlcv_df(symbol, timeframe, desde, exchange=exchange)
+    df = fetch_candles(symbol, timeframe, desde, exchange=exchange)
     if len(df):
         save_ohlcv(con, symbol, timeframe, df)
 

@@ -10,9 +10,13 @@ OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "")
 DB_PATH = ROOT / "data" / "bot.db"
 SQL_DIR = ROOT / "sql"
 
-SYMBOLS = ["BTC/USDT", "ETH/USDT"]
 TIMEFRAME = "1h"
 
 BROKER = os.getenv("BROKER", "alpaca")
+
+SYMBOLS_ALPACA = ["BTC/USD", "ETH/USD"]
+SYMBOLS_MEXC = ["BTC/USDT", "ETH/USDT"]
+SYMBOLS = SYMBOLS_ALPACA if BROKER == "alpaca" else SYMBOLS_MEXC
+
 ALPACA_KEY = os.getenv("APCA_API_KEY_ID", "")
 ALPACA_SECRET = os.getenv("APCA_API_SECRET_KEY", "")
