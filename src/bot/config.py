@@ -12,3 +12,7 @@ SQL_DIR = ROOT / "sql"
 
 SYMBOLS = ["BTC/USDT", "ETH/USDT"]
 TIMEFRAME = "1h"
+
+BROKER = os.getenv("BROKER", "alpaca")
+ALPACA_KEY = os.getenv("APCA_API_KEY_ID", "")
+ALPACA_SECRET = os.getenv("APCA_API_SECRET_KEY", "")
