@@ -11,10 +11,13 @@ from bot.llm.decision import decidir
 ap = argparse.ArgumentParser()
 ap.add_argument("--symbol", default=SYMBOLS[0])
 ap.add_argument("--velas", type=int, default=336, help="336 velas de 1h = 14 días")
+ap.add_argument("--salto", type=int, default=0, help="velas a retroceder desde el final")
 args = ap.parse_args()
 
 con = connect()
 df = add_indicators(load_ohlcv(con, args.symbol, TIMEFRAME))
+if args.salto:
+    df = df.iloc[: len(df) - args.salto]
 n = min(args.velas, len(df) - 60)
 print(f"broker: {BROKER} | comisión por lado: {FEE_RATE*100:.2f}%")
 print(f"{args.symbol} | {n} velas | {df.index[-n]} -> {df.index[-1]}")
