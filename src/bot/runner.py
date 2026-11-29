@@ -93,6 +93,8 @@ def run_once(con, executor, symbols, timeframe, decidir_fn=decidir, actualizar=T
         if not cerro:
             snap = snapshot(df)
             d, meta = decidir_fn(snap, executor.estado_posicion(s, precios[s]))
+            if meta.get("error"):
+                log.warning("LLM falló en %s: %s", s, meta["error"])
             save_decision(con, s, timeframe, ts, OLLAMA_MODEL, d, meta)
 
             if d.action == "BUY":

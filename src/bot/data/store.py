@@ -15,6 +15,7 @@ def connect(path=DB_PATH):
     path.parent.mkdir(parents=True, exist_ok=True)
     con = sqlite3.connect(path)
     con.execute("PRAGMA foreign_keys=ON")
+    con.execute("PRAGMA journal_mode=WAL")
     con.executescript((SQL_DIR / "bot_schema.sql").read_text(encoding="utf-8"))
     return con
 

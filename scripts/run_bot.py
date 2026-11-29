@@ -4,12 +4,15 @@ import time
 
 import ccxt
 
+from pathlib import Path
 from bot.config import BROKER, FEE_RATE, MODE, SYMBOLS, TIMEFRAME
 from bot.data.store import connect
 from bot.execution.paper import PaperExecutor
 from bot.runner import run_once
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+Path("logs").mkdir(exist_ok=True)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
+                    handlers=[logging.StreamHandler(), logging.FileHandler("logs/bot.log", encoding="utf-8")])
 logging.getLogger("httpx").setLevel(logging.WARNING)
 log = logging.getLogger("bot")
 
