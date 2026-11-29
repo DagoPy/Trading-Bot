@@ -24,3 +24,6 @@ web/dist/
 
 # Sistema
 .DS_Store
+
+# Docs
+docs/
