@@ -114,3 +114,27 @@ def equity():
 def summary():
     with _db() as con:
         return resumen(_rows(con, "SELECT symbol, pnl, fees, reason FROM paper_trades"))
+
+@app.get("/candles")
+def candles(symbol: str = Query(...), limit: int = Query(300, ge=10, le=2000)):
+    with _db() as con:
+        rows = _rows(con, "SELECT ts, open, high, low, close FROM ohlcv "
+                          "WHERE symbol=? AND timeframe=? ORDER BY ts DESC LIMIT ?",
+                     (symbol, config.TIMEFRAME, limit))
+    rows.reverse()
+    return rows
+
+@app.get("/markers")
+def markers(symbol: str = Query(...)):
+    """Entradas y salidas del símbolo (incluye la posición abierta, si la hay)."""
+    with _db() as con:
+        trades = _rows(con, "SELECT ts_entrada, ts_salida, pnl, reason FROM paper_trades WHERE symbol=?",
+                       (symbol,))
+        abierta = _estado(con)["positions"].get(symbol)
+    out = []
+    for t in trades:
+        out.append({"ts": t["ts_entrada"], "tipo": "entrada"})
+        out.append({"ts": t["ts_salida"], "tipo": "salida", "pnl": t["pnl"], "motivo": t["reason"]})
+    if abierta:
+        out.append({"ts": abierta["ts_entrada"], "tipo": "entrada"})
+    return sorted(out, key=lambda m: m["ts"])

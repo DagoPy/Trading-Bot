@@ -99,3 +99,23 @@ def test_equity_acumulada(cliente, con):
 def test_wilson_rango():
     lo, hi = wilson(8, 25)
     assert lo == pytest.approx(17.2, abs=0.2) and hi == pytest.approx(51.6, abs=0.2)
+
+
+def test_candles_en_orden(cliente, con):
+    with con:
+        for i in range(12):
+            con.execute("INSERT INTO ohlcv VALUES (?,?,?,?,?,?,?,?)",
+                        ("BTC/USD", config.TIMEFRAME, 1000 + i, 1, 2, 0.5, 1.5, 10))
+    r = cliente.get("/candles", params={"symbol": "BTC/USD", "limit": 10}).json()
+    assert [c["ts"] for c in r] == list(range(1002, 1012))  # las 10 más recientes, en orden
+
+
+def test_candles_limit_invalido(cliente):
+    assert cliente.get("/candles", params={"symbol": "BTC/USD", "limit": 3}).status_code == 422
+
+
+def test_markers(cliente, con):
+    _trade(con, 5.0, ts_e=1000, ts_s=2000)
+    m = cliente.get("/markers", params={"symbol": "BTC/USD"}).json()
+    assert [x["tipo"] for x in m] == ["entrada", "salida"]
+    assert cliente.get("/markers", params={"symbol": "ETH/USD"}).json() == []

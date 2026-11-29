@@ -60,6 +60,10 @@ export interface Trade {
   reason: string
 }
 
+export interface Candle { ts: number; open: number; high: number; low: number; close: number }
+export interface Marker { ts: number; tipo: 'entrada' | 'salida'; pnl?: number; motivo?: string }
+export interface EquityPoint { ts: number; equity: number }
+
 async function get<T>(path: string): Promise<T> {
   const r = await fetch(`/api${path}`)
   if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`)
@@ -72,4 +76,8 @@ export const api = {
   summary: () => get<Summary>('/summary'),
   decisions: (limit = 10) => get<Decision[]>(`/decisions?limit=${limit}`),
   trades: (limit = 10) => get<Trade[]>(`/trades?limit=${limit}`),
+  candles: (symbol: string, limit = 300) =>
+    get<Candle[]>(`/candles?symbol=${encodeURIComponent(symbol)}&limit=${limit}`),
+  markers: (symbol: string) => get<Marker[]>(`/markers?symbol=${encodeURIComponent(symbol)}`),
+  equity: () => get<EquityPoint[]>('/equity'),
 }

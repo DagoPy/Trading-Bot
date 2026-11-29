@@ -67,3 +67,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .error { background: var(--card); border: 1px solid var(--bad); color: var(--bad);
   border-radius: 10px; padding: 12px 16px; margin-bottom: 14px; }
 .empty { color: var(--muted); font-size: 0.9rem; }
+
+.chart { height: 340px; width: 100%; }
+.chart-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.chart-head h2 { margin: 0; }
+select { background: var(--card); color: var(--text); border: 1px solid var(--border);
+  border-radius: 6px; padding: 4px 8px; font: inherit; }

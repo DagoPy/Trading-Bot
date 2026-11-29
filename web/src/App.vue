@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { api, type Decision, type Position, type Status, type Summary, type Trade } from './api'
+import EquityChart from './components/EquityChart.vue'
+import PriceChart from './components/PriceChart.vue'
 
 const status = ref<Status | null>(null)
 const positions = ref<Position[]>([])
@@ -102,7 +104,8 @@ const pnlTotal = computed(() => (status.value ? status.value.equity - 1000 : 0))
           <div class="sub">Se reinicia al procesar cada vela de {{ status.timeframe }}</div>
         </div>
       </section>
-
+      <EquityChart />
+      <PriceChart :symbols="status.symbols" />
       <section class="panel">
         <h2>Posiciones abiertas</h2>
         <div class="scroll" v-if="positions.length">
