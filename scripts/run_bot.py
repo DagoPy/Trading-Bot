@@ -8,6 +8,7 @@ from bot.config import MODE, SYMBOLS, TIMEFRAME
 from bot.data.store import connect
 from bot.execution.paper import PaperExecutor
 from bot.runner import run_once
+from bot.config import FEE_RATE, MODE, SYMBOLS, TIMEFRAME
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logging.getLogger("httpx").setLevel(logging.WARNING)
@@ -23,7 +24,7 @@ def main():
         raise SystemExit("Solo MODE=paper está implementado por ahora.")
 
     con = connect()
-    ex = PaperExecutor(1000.0, con=con)
+    ex = PaperExecutor(1000.0, fee_rate=FEE_RATE, con=con)
     ex.cargar()  # recupera efectivo y posiciones si ya había estado guardado
     tf_s = ccxt.Exchange.parse_timeframe(TIMEFRAME)
 

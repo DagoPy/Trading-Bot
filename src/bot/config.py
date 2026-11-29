@@ -20,3 +20,5 @@ SYMBOLS = SYMBOLS_ALPACA if BROKER == "alpaca" else SYMBOLS_MEXC
 
 ALPACA_KEY = os.getenv("APCA_API_KEY_ID", "")
 ALPACA_SECRET = os.getenv("APCA_API_SECRET_KEY", "")
+
+FEE_RATE = 0.0025 if BROKER == "alpaca" else 0.0005  # taker, por lado (Alpaca nivel 1: 0.25%)

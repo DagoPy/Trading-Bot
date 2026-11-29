@@ -50,3 +50,10 @@ CREATE TABLE IF NOT EXISTS procesadas (
     ts_vela   INTEGER NOT NULL,
     PRIMARY KEY (symbol, timeframe, ts_vela)
 );
+
+CREATE TABLE IF NOT EXISTS backtest_cache (
+    key        TEXT PRIMARY KEY,
+    action     TEXT NOT NULL,
+    confidence REAL NOT NULL,
+    reason     TEXT NOT NULL
+);
