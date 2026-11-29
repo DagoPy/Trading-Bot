@@ -3,10 +3,11 @@ from datetime import datetime, timezone
 
 import ccxt
 import pandas as pd
+import time
 
 from bot.config import OLLAMA_MODEL
 from bot.data.source import fetch_candles
-from bot.data.store import load_ohlcv, save_decision, save_ohlcv
+from bot.data.store import get_control, load_ohlcv, save_decision, save_ohlcv, set_control
 from bot.features.indicators import add_indicators, snapshot
 from bot.llm.decision import decidir
 from bot.risk.manager import RiskParams, RiskState, evaluar_entrada
@@ -117,4 +118,28 @@ def run_once(con, executor, symbols, timeframe, decidir_fn=decidir, actualizar=T
 
     eventos.append({"evento": "resumen", "equity": round(executor.equity(precios), 2),
                     "cash": round(executor.cash, 2), "posiciones": list(executor.positions)})
+    return eventos
+
+
+def atender_cierre(con, executor, symbols, timeframe):
+    """Si hay una orden de 'cerrar todo' pendiente, cierra las posiciones y pausa el bot.
+    Si alguna venta falla, la orden queda pendiente para reintentar."""
+    if not get_control(con)["cerrar_todo"]:
+        return []
+    eventos, fallos = [], 0
+    ahora = int(time.time() * 1000)
+    for s in list(executor.positions):
+        row = con.execute("SELECT close FROM ohlcv WHERE symbol=? AND timeframe=? ORDER BY ts DESC LIMIT 1",
+                          (s, timeframe)).fetchone()
+        t = executor.cerrar(s, float(row[0]) if row else 0.0, ahora, "kill_switch")
+        if t:
+            eventos.append({"symbol": s, "evento": "cierre_manual", "pnl": round(t["pnl"], 2)})
+        else:
+            fallos += 1
+    set_control(con, "paused", True)
+    if fallos == 0:
+        set_control(con, "cerrar_todo", False)
+        eventos.append({"evento": "cierre_manual_completo"})
+    else:
+        eventos.append({"evento": "cierre_incompleto", "fallos": fallos})
     return eventos

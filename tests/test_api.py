@@ -119,3 +119,29 @@ def test_markers(cliente, con):
     m = cliente.get("/markers", params={"symbol": "BTC/USD"}).json()
     assert [x["tipo"] for x in m] == ["entrada", "salida"]
     assert cliente.get("/markers", params={"symbol": "ETH/USD"}).json() == []
+
+
+def test_control_estado_por_defecto(cliente):
+    assert cliente.get("/control").json() == {"paused": False, "cerrar_todo": False}
+
+
+def test_control_deshabilitado_sin_token_configurado(cliente, monkeypatch):
+    monkeypatch.setattr(config, "CONTROL_TOKEN", "")
+    assert cliente.post("/control/pause", headers={"X-Control-Token": "x"}).status_code == 503
+
+
+def test_control_rechaza_token_invalido(cliente, monkeypatch):
+    monkeypatch.setattr(config, "CONTROL_TOKEN", "secreto")
+    assert cliente.post("/control/pause").status_code == 403
+    assert cliente.post("/control/pause", headers={"X-Control-Token": "otro"}).status_code == 403
+    assert cliente.get("/control").json()["paused"] is False
+
+
+def test_pausar_reanudar_y_cerrar_todo(cliente, monkeypatch):
+    monkeypatch.setattr(config, "CONTROL_TOKEN", "secreto")
+    h = {"X-Control-Token": "secreto"}
+    assert cliente.post("/control/pause", headers=h).json()["paused"] is True
+    assert cliente.post("/control/resume", headers=h).json()["paused"] is False
+    r = cliente.post("/control/close-all", headers=h).json()
+    assert r["paused"] is True and r["cerrar_todo"] is True
+    assert cliente.get("/status").json()["pausado"] is True

@@ -1,14 +1,14 @@
 import argparse
 import logging
 import time
+from pathlib import Path
 
 import ccxt
 
-from pathlib import Path
 from bot.config import BROKER, FEE_RATE, MODE, SYMBOLS, TIMEFRAME
-from bot.data.store import connect
+from bot.data.store import connect, get_control
 from bot.execution.paper import PaperExecutor
-from bot.runner import run_once
+from bot.runner import atender_cierre, run_once
 
 Path("logs").mkdir(exist_ok=True)
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
@@ -44,16 +44,36 @@ def main():
     log.info("ejecutor: %s | símbolos: %s | timeframe: %s", args.ejecutor, SYMBOLS, TIMEFRAME)
 
     tf_s = ccxt.Exchange.parse_timeframe(TIMEFRAME)
-    while True:
+    ultimo_cierre = 0.0
+
+    def atender():
+        """Atiende un 'cerrar todo' pendiente; si falla, reintenta como máximo cada 60 s."""
+        nonlocal ultimo_cierre
+        if not get_control(con)["cerrar_todo"] or time.time() - ultimo_cierre < 60:
+            return
+        ultimo_cierre = time.time()
         try:
-            for e in run_once(con, ex, SYMBOLS, TIMEFRAME):
+            for e in atender_cierre(con, ex, SYMBOLS, TIMEFRAME):
+                log.info(e)
+        except Exception:
+            log.exception("error al atender el cierre manual")
+
+    while True:
+        atender()
+        try:
+            pausado = get_control(con)["paused"]
+            if pausado:
+                log.info("PAUSADO: no se abrirán entradas nuevas")
+            for e in run_once(con, ex, SYMBOLS, TIMEFRAME, kill_switch=pausado):
                 log.info(e)
         except Exception:
             log.exception("error en el ciclo; se reintenta en la siguiente vela")
         if args.once:
             break
-        ahora = time.time()
-        time.sleep(max(1, (int(ahora // tf_s) + 1) * tf_s + 30 - ahora))  # cierre de vela + 30 s
+        proximo = (int(time.time() // tf_s) + 1) * tf_s + 30  # cierre de vela + 30 s
+        while time.time() < proximo:
+            time.sleep(min(5.0, max(0.0, proximo - time.time())))
+            atender()
 
 
 if __name__ == "__main__":

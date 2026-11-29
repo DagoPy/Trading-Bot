@@ -1,19 +1,20 @@
 import json
+import secrets
 import sqlite3
 import time
 from contextlib import closing
 
-from fastapi import FastAPI, Query
+from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
 from bot import config
-from bot.data.store import connect
+from bot.data.store import connect, get_control, set_control
 from bot.stats import resumen
 
 app = FastAPI(title="Trading Bot API", version="0.1.0")
 app.add_middleware(CORSMiddleware,
                    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
-                   allow_methods=["GET"], allow_headers=["*"])
+                   allow_methods=["GET", "POST"], allow_headers=["*"])
 
 TF_MS = {"1m": 60_000, "5m": 300_000, "15m": 900_000, "30m": 1_800_000,
          "1h": 3_600_000, "4h": 14_400_000, "1d": 86_400_000}
@@ -73,6 +74,7 @@ def status():
                 "equity": round(equity, 2), "posiciones_abiertas": len(pos),
                 "ultima_vela_procesada": ult, "retraso_min": retraso_min,
                 "bot_activo": activo,  # heurística: la última vela procesada es reciente
+                "pausado": get_control(con)["paused"],
                 "ultima_decision": dec}
 
 
@@ -138,3 +140,37 @@ def markers(symbol: str = Query(...)):
     if abierta:
         out.append({"ts": abierta["ts_entrada"], "tipo": "entrada"})
     return sorted(out, key=lambda m: m["ts"])
+
+def _auth(x_control_token: str = Header(default="")):
+    if not config.CONTROL_TOKEN:
+        raise HTTPException(503, "Control deshabilitado: define CONTROL_TOKEN en .env")
+    if not secrets.compare_digest(x_control_token.encode(), config.CONTROL_TOKEN.encode()):
+        raise HTTPException(403, "Token inválido")
+
+
+@app.get("/control")
+def control_estado():
+    with _db() as con:
+        return get_control(con)
+
+
+@app.post("/control/pause", dependencies=[Depends(_auth)])
+def pausar():
+    with _db() as con:
+        set_control(con, "paused", True)
+        return get_control(con)
+
+
+@app.post("/control/resume", dependencies=[Depends(_auth)])
+def reanudar():
+    with _db() as con:
+        set_control(con, "paused", False)
+        return get_control(con)
+
+
+@app.post("/control/close-all", dependencies=[Depends(_auth)])
+def cerrar_todo():
+    with _db() as con:
+        set_control(con, "paused", True)
+        set_control(con, "cerrar_todo", True)
+        return get_control(con)

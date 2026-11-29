@@ -42,3 +42,15 @@ def save_decision(con, symbol, timeframe, ts_vela, model, decision, meta):
             "reason,latency_s,error,input_json) VALUES (?,?,?,?,?,?,?,?,?,?)",
             (ts_vela, symbol, timeframe, model, decision.action, decision.confidence,
              decision.reason, meta["latency_s"], meta["error"], meta["input_json"]))
+
+
+def get_control(con):
+    rows = {r[0]: r[1] for r in con.execute("SELECT key, value FROM control").fetchall()}
+    return {"paused": rows.get("paused") == "1", "cerrar_todo": rows.get("cerrar_todo") == "1"}
+
+
+def set_control(con, key, value):
+    with con:
+        con.execute("INSERT INTO control (key, value) VALUES (?, ?) "
+                    "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                    (key, "1" if value else "0"))

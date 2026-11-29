@@ -57,3 +57,8 @@ CREATE TABLE IF NOT EXISTS backtest_cache (
     confidence REAL NOT NULL,
     reason     TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS control (
+    key   TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);

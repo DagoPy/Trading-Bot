@@ -73,3 +73,10 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .chart-head h2 { margin: 0; }
 select { background: var(--card); color: var(--text); border: 1px solid var(--border);
   border-radius: 6px; padding: 4px 8px; font: inherit; }
+
+.btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.btn { background: var(--card); color: var(--text); border: 1px solid var(--border);
+  border-radius: 6px; padding: 7px 14px; font: inherit; cursor: pointer; }
+.btn:hover:not(:disabled) { border-color: var(--accent); }
+.btn:disabled { opacity: 0.5; cursor: default; }
+.btn.danger { color: var(--bad); border-color: var(--bad); }

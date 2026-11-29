@@ -9,6 +9,7 @@ export interface Status {
   ultima_vela_procesada: number | null
   retraso_min: number | null
   bot_activo: boolean
+  pausado: boolean
   ultima_decision: string | null
 }
 
@@ -64,6 +65,17 @@ export interface Candle { ts: number; open: number; high: number; low: number; c
 export interface Marker { ts: number; tipo: 'entrada' | 'salida'; pnl?: number; motivo?: string }
 export interface EquityPoint { ts: number; equity: number }
 
+export interface Control { paused: boolean; cerrar_todo: boolean }
+
+async function post<T>(path: string): Promise<T> {
+  const r = await fetch(`/api${path}`, { method: 'POST' })
+  if (!r.ok) {
+    const d = (await r.json().catch(() => null)) as { detail?: string } | null
+    throw new Error(d?.detail ?? `${path}: HTTP ${r.status}`)
+  }
+  return (await r.json()) as T
+}
+
 async function get<T>(path: string): Promise<T> {
   const r = await fetch(`/api${path}`)
   if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`)
@@ -80,4 +92,6 @@ export const api = {
     get<Candle[]>(`/candles?symbol=${encodeURIComponent(symbol)}&limit=${limit}`),
   markers: (symbol: string) => get<Marker[]>(`/markers?symbol=${encodeURIComponent(symbol)}`),
   equity: () => get<EquityPoint[]>('/equity'),
+  control: () => get<Control>('/control'),
+  controlAccion: (accion: 'pause' | 'resume' | 'close-all') => post<Control>(`/control/${accion}`),
 }

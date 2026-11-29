@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { api, type Decision, type Position, type Status, type Summary, type Trade } from './api'
 import EquityChart from './components/EquityChart.vue'
 import PriceChart from './components/PriceChart.vue'
+import ControlPanel from './components/ControlPanel.vue'
 
 const status = ref<Status | null>(null)
 const positions = ref<Position[]>([])
@@ -59,6 +60,7 @@ const pnlTotal = computed(() => (status.value ? status.value.equity - 1000 : 0))
       <span v-if="status" class="badge" :class="status.bot_activo ? 'ok' : 'bad'">
         {{ status.bot_activo ? 'Bot activo' : 'Bot detenido o sin datos' }}
       </span>
+      <span v-if="status?.pausado" class="badge warn">Pausado</span>
       <span v-if="status" class="muted">{{ status.broker }} · {{ status.timeframe }} · {{ status.symbols.join(', ') }}</span>
       <span class="spacer"></span>
       <span class="muted" v-if="actualizado">Actualizado {{ actualizado.toLocaleTimeString('es-MX') }}</span>
@@ -104,6 +106,7 @@ const pnlTotal = computed(() => (status.value ? status.value.equity - 1000 : 0))
           <div class="sub">Se reinicia al procesar cada vela de {{ status.timeframe }}</div>
         </div>
       </section>
+      <ControlPanel @cambio="cargar" />
       <EquityChart />
       <PriceChart :symbols="status.symbols" />
       <section class="panel">
