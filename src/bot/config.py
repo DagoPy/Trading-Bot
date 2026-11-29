@@ -22,3 +22,5 @@ ALPACA_KEY = os.getenv("APCA_API_KEY_ID", "")
 ALPACA_SECRET = os.getenv("APCA_API_SECRET_KEY", "")
 
 FEE_RATE = 0.0025 if BROKER == "alpaca" else 0.0005  # taker, por lado (Alpaca nivel 1: 0.25%)
+
+START_EQUITY = 1000.0
