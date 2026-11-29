@@ -25,5 +25,6 @@ web/dist/
 # Sistema
 .DS_Store
 
-# Docs
-docs/
+# Documentación
+docs/CONTEXTO.md
+docs/RESULTADOS.md
