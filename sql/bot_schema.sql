@@ -43,3 +43,10 @@ CREATE TABLE IF NOT EXISTS paper_trades (
     fees        REAL    NOT NULL,
     reason      TEXT    NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS procesadas (
+    symbol    TEXT    NOT NULL,
+    timeframe TEXT    NOT NULL,
+    ts_vela   INTEGER NOT NULL,
+    PRIMARY KEY (symbol, timeframe, ts_vela)
+);
