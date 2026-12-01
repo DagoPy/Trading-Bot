@@ -1,5 +1,15 @@
 # Trading Bot (Alpaca paper + Ollama)
 
+<p align="center">
+
+![Python](https://img.shields.io/badge/Python-3.14-3776AB?style=flat-square&logo=python&logoColor=white) ![Node.js](https://img.shields.io/badge/Node.js-22.20.0-339933?style=flat-square&logo=nodedotjs&logoColor=white) ![Vue](https://img.shields.io/badge/Vue-3.5.46-4FC08D?style=flat-square&logo=vuedotjs&logoColor=white) ![Vite](https://img.shields.io/badge/Vite-8.4.0-646CFF?style=flat-square&logo=vite&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-6.0.3-3178C6?style=flat-square&logo=typescript&logoColor=white)
+
+![FastAPI](https://img.shields.io/badge/FastAPI-0.163.2-009688?style=flat-square&logo=fastapi&logoColor=white) ![SQLite](https://img.shields.io/badge/SQLite-3.50.4-003B57?style=flat-square&logo=sqlite&logoColor=white) ![alpaca-py](https://img.shields.io/badge/alpaca--py-0.45.0-F5C400?style=flat-square) ![Ollama](https://img.shields.io/badge/Ollama-0.40.17-000000?style=flat-square&logo=ollama&logoColor=white) ![Modelo](https://img.shields.io/badge/Modelo-gemma3:4b-5B2A86?style=flat-square) ![pytest](https://img.shields.io/badge/pytest-9.2.0-0A9EDC?style=flat-square&logo=pytest&logoColor=white)
+
+![Modo](https://img.shields.io/badge/Modo-paper_trading-1F6FEB?style=flat-square) ![Dinero real](https://img.shields.io/badge/Dinero_real-no-2EA043?style=flat-square) ![Tests](https://img.shields.io/badge/Tests-76_pasando-2EA043?style=flat-square)
+
+</p>
+
 Bot de trading automático para **cripto spot, solo largos y sin apalancamiento**, que opera
 únicamente en **paper trading** (dinero virtual). Un modelo local de **Ollama** (`gemma3:4b`)
 decide a partir de indicadores técnicos, y una capa de reglas en código (Risk Manager) tiene la
